@@ -491,4 +491,5 @@ def logout():
     flash('You have been logged out.', 'success')
     return redirect(url_for('login'))
 
-app.run(debug=True)
+if __name__ == "__main__":
+    app.run(debug=True)

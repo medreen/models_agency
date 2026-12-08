@@ -1,7 +1,10 @@
 .env
-.venv
+.venv/
+venv/
 __pycache__/
 *.pyc
 instance/
 uploads/
 vue-flask(prc)/
+*.sql
+!schema.sql
