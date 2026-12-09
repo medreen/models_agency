@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: testuser
+          POSTGRES_PASSWORD: testpass
+          POSTGRES_DB: agent_models
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U testuser -d agent_models"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_NAME: agent_models
+      DB_USER: testuser
+      DB_PASS: testpass
+      DB_HOST: localhost
+      DB_PORT: 5432
+      SECRET_KEY: test-secret-key
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Load database schema
+        run: psql -h localhost -U testuser -d agent_models -f schema.sql
+        env:
+          PGPASSWORD: testpass
+
+      - name: Lint
+        run: flake8  . --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Run tests
+        run: pytest
